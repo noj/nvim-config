@@ -1,4 +1,4 @@
-vim.cmd.colorscheme("vesper")
+vim.cmd.colorscheme("kanso-zen")
 
 vim.opt.nu = true
 vim.opt.relativenumber = true

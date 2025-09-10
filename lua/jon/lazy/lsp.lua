@@ -29,13 +29,33 @@ return {
         "lua_ls",
         "rust_analyzer",
         "gopls",
-        "pyright",
+        "clangd",
+        "ruff",
       },
       handlers = {
         function(server_name) -- default handler (optional)
           require("lspconfig")[server_name].setup {
             capabilities = capabilities
           }
+        end,
+
+        ["clangd"] = function()
+          local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
+
+          require("lspconfig").clangd.setup({
+            on_attach = function(client, bufnr)
+              if client.supports_method("textDocument/formatting") then
+                vim.api.nvim_clear_autocmds({ group = augroup, buffer = bufnr })
+                vim.api.nvim_create_autocmd("BufWritePre", {
+                  group = augroup,
+                  buffer = bufnr,
+                  callback = function()
+                    vim.lsp.buf.format()
+                  end,
+                })
+              end
+            end,
+          })
         end,
 
         -- zig
