@@ -31,3 +31,10 @@ autocmd('LspAttach', {
 })
 
 vim.g.rustfmt_autosave = 1
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    vim.lsp.inlay_hint.enable(false, { bufnr = args.buf })
+  end,
+})
+
