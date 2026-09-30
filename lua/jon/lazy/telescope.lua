@@ -1,7 +1,7 @@
 return {
   "nvim-telescope/telescope.nvim",
 
-  tag = "0.1.5",
+  version = "*",
 
   dependencies = {
     "nvim-lua/plenary.nvim"
@@ -18,13 +18,8 @@ return {
     vim.keymap.set("n", ";", builtin.buffers, { desc = "Telescope buffers" })
     vim.keymap.set("n", "<C-f>", builtin.find_files, { desc = "Telescope find files" })
     vim.keymap.set("n", "<C-p>", builtin.git_files, { desc = "Telescope git files" })
-    vim.keymap.set("n", "gr", "", {
-      callback = require("telescope.builtin").lsp_references
-    }, { desc = "LSP references" })
-    vim.keymap.set("n", "gs", "", {
-      callback = require("telescope.builtin").lsp_dynamic_workspace_symbols
-    }, { desc = "LSP symbols" })
-    vim.keymap.set("n", "<C-i>", function() builtin.lsp_workspace_symbols("query=S") end, { desc = "LSP symbols" })
+    vim.keymap.set("n", "grr", builtin.lsp_references, { desc = "LSP references" })
+    vim.keymap.set("n", "gs", builtin.lsp_dynamic_workspace_symbols, { desc = "LSP symbols" })
     vim.keymap.set("n", "<leader>pws", function()
       local word = vim.fn.expand("<cword>")
       builtin.grep_string({ search = word })

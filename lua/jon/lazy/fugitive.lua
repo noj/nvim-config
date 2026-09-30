@@ -30,7 +30,7 @@ return {
       end,
     })
 
-    vim.keymap.set("n", "gu", "<cmd>diffget //2<CR>", { desc = "Diffget 2" })
-    vim.keymap.set("n", "gh", "<cmd>diffget //3<CR>", { desc = "Diffget 3" })
+    vim.keymap.set("n", "<leader>g2", "<cmd>diffget //2<CR>", { desc = "Diffget 2" })
+    vim.keymap.set("n", "<leader>g3", "<cmd>diffget //3<CR>", { desc = "Diffget 3" })
   end
 }

@@ -1,8 +1,8 @@
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = "Open file exporer" })
 
 -- moves block of text in visual mode with J and K:
-vim.keymap.set("v", "<C-j>", ":m '>+1<CR>gv=gv")
-vim.keymap.set("v", "<C-k>", ":m '<-2<CR>gv=gv")
+vim.keymap.set("x", "J", ":m '>+1<CR>gv=gv")
+vim.keymap.set("x", "K", ":m '<-2<CR>gv=gv")
 
 vim.keymap.set("n", "J", "mzJ`z")
 vim.keymap.set("n", "<C-d>", "<C-d>zz")
@@ -21,8 +21,6 @@ vim.keymap.set("n", "<leader>m", ":make!<CR>", { desc = "Run make" })
 vim.keymap.set("n", "<leader>tf", ":NvimTreeToggle<CR>", { desc = "Toggle nvim tree" })
 
 vim.keymap.set("n", "<leader>A", ":ClangdSwitchSourceHeader<CR>", { desc = "Toggle header/source files" })
-vim.keymap.set("n", "]g", vim.diagnostic.goto_next, { desc = "Goto next diagnostic" })
-vim.keymap.set("n", "[g", vim.diagnostic.goto_prev, { desc = "Goto prev diagnostic" })
 
 vim.keymap.set("n", "ga", vim.lsp.buf.code_action, { desc = "Run LSP code actions" })
 

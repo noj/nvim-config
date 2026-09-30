@@ -1,3 +1,11 @@
+local FormatOnSave = {
+  clangd = true,
+  ruff = true,
+  rust_analyzer = true,
+  zls = true,
+  lua_ls = true,
+}
+
 return {
   "neovim/nvim-lspconfig",
   dependencies = {
@@ -15,15 +23,38 @@ return {
 
   config = function()
     local cmp = require("cmp")
-    local cmp_lsp = require("cmp_nvim_lsp")
-    local capabilities = vim.tbl_deep_extend(
-      "force",
-      {},
-      vim.lsp.protocol.make_client_capabilities(),
-      cmp_lsp.default_capabilities())
+
+    vim.lsp.config("*", {
+      capabilities = require("cmp_nvim_lsp").default_capabilities(),
+    })
+
+    vim.lsp.config("zls", {
+      root_markers = { ".git", "build.zig", "zls.json" },
+      settings = {
+        zls = {
+          enable_inlay_hints = true,
+          enable_snippets = true,
+          warn_style = true,
+        },
+      },
+    })
+    vim.g.zig_fmt_parse_errors = 0
+    vim.g.zig_fmt_autosave = 0
+
+    vim.lsp.config("lua_ls", {
+      settings = {
+        Lua = {
+          runtime = { version = "Lua 5.1" },
+          diagnostics = {
+            globals = { "bit", "vim", "it", "describe", "before_each", "after_each" },
+          }
+        }
+      }
+    })
 
     require("fidget").setup({})
     require("mason").setup()
+    -- mason-lspconfig v2 calls vim.lsp.enable() for every installed server.
     require("mason-lspconfig").setup({
       ensure_installed = {
         "lua_ls",
@@ -31,88 +62,31 @@ return {
         "gopls",
         "clangd",
         "ruff",
+        "pyright",
+        "vtsls",
+        "svelte",
+        "yamlls",
       },
-      handlers = {
-        function(server_name) -- default handler (optional)
-          require("lspconfig")[server_name].setup {
-            capabilities = capabilities
-          }
-        end,
+    })
 
-        ["clangd"] = function()
-          local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
-
-          require("lspconfig").clangd.setup({
-            on_attach = function(client, bufnr)
-              if client.supports_method("textDocument/formatting") then
-                vim.api.nvim_clear_autocmds({ group = augroup, buffer = bufnr })
-                vim.api.nvim_create_autocmd("BufWritePre", {
-                  group = augroup,
-                  buffer = bufnr,
-                  callback = function()
-                    vim.lsp.buf.format()
-                  end,
-                })
-              end
-            end,
-          })
-        end,
-
-        -- zig
-        zls = function()
-          local lspconfig = require("lspconfig")
-          lspconfig.zls.setup({
-            root_dir = lspconfig.util.root_pattern(".git", "build.zig", "zls.json"),
-            settings = {
-              zls = {
-                enable_inlay_hints = true,
-                enable_snippets = true,
-                warn_style = true,
-              },
-            },
-          })
-          vim.g.zig_fmt_parse_errors = 0
-          vim.g.zig_fmt_autosave = 0
-        end,
-
-        -- lua
-        ["lua_ls"] = function()
-          local lspconfig = require("lspconfig")
-          lspconfig.lua_ls.setup {
-            capabilities = capabilities,
-            settings = {
-              Lua = {
-                runtime = { version = "Lua 5.1" },
-                diagnostics = {
-                  globals = { "bit", "vim", "it", "describe", "before_each", "after_each" },
-                }
-              }
-            }
-          }
-        end,
-
-        -- YAML
-        ["yamlls"] = function()
-          local lspconfig = require("lspconfig")
-          lspconfig.yamlls.setup {
-            settings = {
-              yaml = {
-                keyOrdering = false,
-                schemas = {
-                  kubernetes = "k8s-*.yaml",
-                  ["http://json.schemastore.org/github-workflow"] = ".github/workflows/*",
-                  ["http://json.schemastore.org/github-action"] = ".github/action.{yml,yaml}",
-                  ["http://json.schemastore.org/ansible-stable-2.9"] = "roles/tasks/**/*.{yml,yaml}",
-                  ["http://json.schemastore.org/prettierrc"] = ".prettierrc.{yml,yaml}",
-                  ["http://json.schemastore.org/kustomization"] = "kustomization.{yml,yaml}",
-                  ["http://json.schemastore.org/chart"] = "Chart.{yml,yaml}",
-                  ["http://json.schemastore.org/circleciconfig"] = ".circleci/**/*.{yml,yaml}",
-                },
-              },
-            },
-          }
-        end,
-      }
+    local format_group = vim.api.nvim_create_augroup("LspFormatting", {})
+    vim.api.nvim_create_autocmd("LspAttach", {
+      group = format_group,
+      callback = function(e)
+        local client = assert(vim.lsp.get_client_by_id(e.data.client_id))
+        if not FormatOnSave[client.name]
+            or not client:supports_method("textDocument/formatting") then
+          return
+        end
+        vim.api.nvim_clear_autocmds({ group = format_group, buffer = e.buf })
+        vim.api.nvim_create_autocmd("BufWritePre", {
+          group = format_group,
+          buffer = e.buf,
+          callback = function()
+            vim.lsp.buf.format({ bufnr = e.buf, id = client.id })
+          end,
+        })
+      end,
     })
 
     local cmp_select = { behavior = cmp.SelectBehavior.Select }
@@ -133,8 +107,8 @@ return {
         { name = "nvim_lsp" },
         { name = "luasnip" }, -- For luasnip users.
       }, {
-          { name = "buffer" },
-        })
+        { name = "buffer" },
+      })
     })
 
     vim.diagnostic.config({
@@ -143,7 +117,7 @@ return {
         focusable = false,
         style = "minimal",
         border = "rounded",
-        source = "always",
+        source = true,
         header = "",
         prefix = "",
       },

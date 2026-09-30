@@ -13,7 +13,7 @@ vim.cmd.colorscheme("naysayer")
 
 vim.opt.nu = true
 vim.opt.relativenumber = true
-vim.opt.textwidth = 80
+vim.opt.textwidth = 88
 
 vim.opt.shiftwidth = 4
 vim.opt.tabstop = 4
@@ -21,16 +21,18 @@ vim.opt.expandtab = true
 
 vim.opt.swapfile = false
 vim.opt.backup = false
+vim.opt.undofile = true
 
 vim.opt.signcolumn = "yes:1"
 
 vim.opt.termguicolors = true
 
-vim.opt.updatetime = 50
+vim.opt.updatetime = 250
 
 vim.opt.hlsearch = true
 vim.opt.incsearch = true
 vim.opt.ignorecase = true
+vim.opt.smartcase = true
 
 vim.opt.cursorline = true
 
@@ -47,6 +49,8 @@ vim.opt.backspace = "indent,eol,start"
 
 vim.opt.wrap = false
 
+vim.opt.grepprg = "rg --vimgrep --smart-case"
+
 -- netrw
 vim.g.netrw_winsize = 30
 vim.g.netrw_banner = 0
@@ -57,9 +61,6 @@ vim.cmd([[ nnoremap <Leader>da :Lexplore<CR>]])
 -- auto commands
 vim.cmd([[ autocmd FileType yaml setlocal ts=2 sts=2 sw=2 expandtab ]])
 vim.cmd([[ autocmd FileType go setlocal ts=4 sts=4 sw=4 noexpandtab ]])
-
--- auto-format on save
-vim.cmd [[autocmd BufWritePre <buffer> lua vim.lsp.buf.format()]]
 
 vim.cmd([[ augroup quickfix
 autocmd!
