@@ -3,6 +3,7 @@ return {
   dependencies = {}, -- tree-sitter CLI must be installed system-wide
   config = function()
     require("tree-sitter-manager").setup({
+      ensure_installed = { "c", "cpp", "python", "typescript", "svelte", "lua" },
       -- Default Options
       -- ensure_installed = {}, -- list of parsers to install at the start of a neovim session
       -- border = nil, -- border style for the window (e.g. "rounded", "single"), if nil, use the default border style defined by 'vim.o.winborder'. See :h 'winborder' for more info.

@@ -8,8 +8,15 @@ require('naysayer').setup({
   disable_italics = true,
 })
 
--- vim.cmd.colorscheme("kanso-zen")
-vim.cmd.colorscheme("naysayer")
+-- Neovim sets 'background' from the terminal's colors at startup.
+local function applyColorscheme()
+  vim.cmd.colorscheme(vim.o.background == "light" and "naysayer-light" or "naysayer")
+end
+applyColorscheme()
+vim.api.nvim_create_autocmd("OptionSet", { pattern = "background", callback = applyColorscheme })
+vim.keymap.set("n", "<leader>tb", function()
+  vim.o.background = vim.o.background == "light" and "dark" or "light"
+end, { desc = "Toggle light/dark colorscheme" })
 
 vim.opt.nu = true
 vim.opt.relativenumber = true
@@ -24,13 +31,11 @@ vim.opt.backup = false
 vim.opt.undofile = true
 
 vim.opt.signcolumn = "yes:1"
-
-vim.opt.termguicolors = true
+vim.opt.winborder = "rounded"
+vim.opt.pumborder = "rounded"
 
 vim.opt.updatetime = 250
 
-vim.opt.hlsearch = true
-vim.opt.incsearch = true
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
 
@@ -40,14 +45,20 @@ vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 15
 vim.opt.sidescroll = 1
 
-vim.opt.wildmode = "longest,list,full"
-vim.opt.wildmenu = true
+vim.opt.wildmode = "noselect:lastused,full"
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+  pattern = ":",
+  callback = function() vim.fn.wildtrigger() end,
+})
 
 vim.opt.spell = true
-
-vim.opt.backspace = "indent,eol,start"
+vim.opt.spelloptions = "camel"
 
 vim.opt.wrap = false
+
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevelstart = 99
 
 vim.opt.grepprg = "rg --vimgrep --smart-case"
 
@@ -68,16 +79,3 @@ autocmd QuickFixCmdPost [^l]* cwindow
 autocmd QuickFixCmdPost l* lwindow
 augroup END
 ]])
-
--- vim.api.nvim_create_autocmd({"LspAttach"}, {
---   callback = function()
---     wk.register({
---       g = {
---         name = "Goto"
---         d = { vim.lsp.buf.definition, "Go to definition" },
---         r = { require("telescope.builtin").lsp_references,
---           "Open a telescope window with references" },
---       },
---     }, { buffer = 0 })
---   end
--- })

@@ -2,7 +2,9 @@ return {
   "ray-x/go.nvim",
 
   config = function()
-    require("go").setup()
+    require("go").setup({
+      textobjects = false,
+    })
 
     local format_sync_grp = vim.api.nvim_create_augroup("GoFormat", {})
     vim.api.nvim_create_autocmd("BufWritePre", {

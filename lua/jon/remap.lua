@@ -22,15 +22,6 @@ vim.keymap.set("n", "<leader>tf", ":NvimTreeToggle<CR>", { desc = "Toggle nvim t
 
 vim.keymap.set("n", "<leader>A", ":ClangdSwitchSourceHeader<CR>", { desc = "Toggle header/source files" })
 
-vim.keymap.set("n", "ga", vim.lsp.buf.code_action, { desc = "Run LSP code actions" })
-
--- LSP
--- vim.keymap.set("n", "gr", "", {
---   callback = require("telescope.builtin").lsp_references
--- })
--- vim.keymap.set("n", "'", "", {
---   callback = require("telescope.builtin").lsp_dynamic_workspace_symbols
--- })
 vim.keymap.set('n', '<leader>td', function()
   vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { silent = true, noremap = true, desc = "Toggle diagnostics" })
