@@ -41,6 +41,8 @@ vim.opt.smartcase = true
 
 vim.opt.cursorline = true
 
+vim.opt.fillchars:append({ diff = " " })
+
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 15
 vim.opt.sidescroll = 1
