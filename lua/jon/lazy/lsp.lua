@@ -18,7 +18,6 @@ return {
     "hrsh7th/nvim-cmp",
     "L3MON4D3/LuaSnip",
     "saadparwaiz1/cmp_luasnip",
-    "j-hui/fidget.nvim",
   },
 
   config = function()
@@ -52,7 +51,6 @@ return {
       }
     })
 
-    require("fidget").setup({})
     require("mason").setup()
     -- mason-lspconfig v2 calls vim.lsp.enable() for every installed server.
     require("mason-lspconfig").setup({

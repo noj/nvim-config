@@ -44,6 +44,26 @@ autocmd('LspAttach', {
   end
 })
 
+-- LSP progress as native progress messages (replaces fidget.nvim).
+-- Shows in the default statusline and as a terminal progress bar.
+autocmd("LspProgress", {
+  group = jon_group,
+  callback = function(ev)
+    local value = ev.data.params.value
+    if type(value) ~= "table" then
+      return
+    end
+    vim.api.nvim_echo({ { value.message or "done" } }, false, {
+      id = "lsp." .. ev.data.client_id .. "." .. tostring(ev.data.params.token),
+      kind = "progress",
+      source = "vim.lsp",
+      title = value.title,
+      status = value.kind ~= "end" and "running" or "success",
+      percent = value.percentage,
+    })
+  end,
+})
+
 vim.g.rustfmt_autosave = 1
 
 vim.api.nvim_create_autocmd("LspAttach", {

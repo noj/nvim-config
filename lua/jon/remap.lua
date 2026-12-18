@@ -26,6 +26,17 @@ vim.keymap.set('n', '<leader>td', function()
   vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { silent = true, noremap = true, desc = "Toggle diagnostics" })
 
+-- Diagnostics list (replaces trouble.nvim): all buffers' diagnostics in quickfix
+vim.keymap.set("n", "<leader>tt", function()
+  if vim.fn.getqflist({ winid = 0 }).winid ~= 0 then
+    vim.cmd.cclose()
+  else
+    vim.diagnostic.setqflist({ title = "Diagnostics" })
+  end
+end, { desc = "Toggle diagnostics list" })
+vim.keymap.set("n", "]t", function() vim.diagnostic.jump({ count = 1 }) end, { desc = "Next diagnostic" })
+vim.keymap.set("n", "[t", function() vim.diagnostic.jump({ count = -1 }) end, { desc = "Prev diagnostic" })
+
 -- TreeWalker
 -- movement
 vim.keymap.set({ 'n', 'v' }, '<C-k>', '<cmd>Treewalker Up<cr>', { silent = true })
